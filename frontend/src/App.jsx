@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 
-const API = 'http://localhost:5000/api';
+const API = 'https://splitease-urw9.onrender.com/api';
 const money = n => `₹${Number(n || 0).toFixed(2)}`;
 
 export default function App() {
