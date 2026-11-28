@@ -3,12 +3,17 @@ const initSqlJs = require("sql.js");
 const fs = require("fs");
 const path = require("path");
 
-const dbPath = path.join(__dirname, "../../splitease.sqlite");
+// Supports local storage and Render persistent disk
+const dbPath = process.env.DB_FILE ||
+  path.join(__dirname, "../../splitease.sqlite");
 
 let db;
 
 async function connectDatabase() {
   const SQL = await initSqlJs();
+
+  const directory = path.dirname(dbPath);
+  fs.mkdirSync(directory, { recursive: true });
 
   if (fs.existsSync(dbPath)) {
     const file = fs.readFileSync(dbPath);
@@ -80,14 +85,15 @@ async function connectDatabase() {
   console.log("SQLite database connected successfully");
 }
 
-function saveDatabase() {
-  if (!db) return;
-  const data = db.export();
-  fs.writeFileSync(dbPath, Buffer.from(data));
-}
-
 function getDatabase() {
   return db;
+}
+
+function saveDatabase() {
+  if (!db) return;
+
+  const data = db.export();
+  fs.writeFileSync(dbPath, Buffer.from(data));
 }
 
 module.exports = {
